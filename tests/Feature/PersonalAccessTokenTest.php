@@ -78,7 +78,7 @@ it('allows a user to create a personal access token for their own account', func
         ->not->toBeNull()
         ->and($token->tokenable_id)->toBe($user->getKey())
         ->and($token->name)->toBe('Integrasi SRIKANDI')
-        ->and($token->abilities)->toBe(['surat:create'])
+        ->and($token->abilities)->toBe(['surat:create', 'arsip:read'])
         ->and($token->token)->not->toBe($plainTextToken)
         ->and($token->expires_at)->not->toBeNull()
         ->and($activity->causer_id)->toBe($user->getKey())

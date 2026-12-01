@@ -24,7 +24,7 @@ class PersonalAccessTokenController extends Controller
         $expiresAt = now()->addDays($request->integer('expires_in_days'));
         $newToken = $user->createToken(
             $request->string('name')->trim()->toString(),
-            ['surat:create'],
+            ['surat:create', 'arsip:read'],
             $expiresAt
         );
 

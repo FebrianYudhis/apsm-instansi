@@ -70,7 +70,8 @@
                 </div>
                 <div class="card-body">
                     <p class="text-muted">
-                        Token ini hanya dapat digunakan untuk menambahkan surat masuk dan surat keluar melalui API.
+                        Token ini dapat digunakan untuk menambahkan surat masuk dan surat keluar melalui API,
+                        serta membaca data arsip melalui server MCP di <code>/mcp/apsm</code>.
                     </p>
 
                     <form action="{{ route('api-tokens.store') }}" method="POST" autocomplete="off">

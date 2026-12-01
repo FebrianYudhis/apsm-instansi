@@ -4,6 +4,26 @@ Semua perubahan penting pada proyek ini didokumentasikan dalam berkas ini.
 
 Format changelog mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan versi mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0] - 2026-12-01
+
+### Added
+
+- Menambahkan server **MCP read-only** pada `POST /mcp/apsm` dengan autentikasi Sanctum Personal Access Token dan ability `arsip:read`, berisi tujuh tool: `cari_surat`, `detail_surat`, `daftar_berkas`, `isi_berkas`, `statistik_arsip`, `surat_belum_diberkaskan`, dan `referensi_arsip`.
+- Menambahkan dukungan pagination `offset` dan `limit` beserta metadata `total`, `offset`, `limit`, dan `terpotong` pada `cari_surat`, `daftar_berkas`, dan `surat_belum_diberkaskan`.
+- Menambahkan pagination serta `total_masuk`, `total_keluar`, dan `terpotong` pada `isi_berkas`, sehingga berkas dengan lebih dari 100 surat per jenis dapat ditelusuri per halaman.
+- Menambahkan notifikasi sukses setelah login berhasil.
+- Menambahkan pengujian MCP (`tests/Feature/McpArsipServerTest.php`) dan pengujian notifikasi login (`tests/Feature/LoginNotificationTest.php`).
+
+### Changed
+
+- Token API baru sekarang memiliki ability `surat:create` dan `arsip:read`; halaman **Token API** menjelaskan bahwa token juga dapat dipakai untuk MCP.
+- Dokumentasi README diperluas dengan bagian MCP, daftar tool, autentikasi, pagination, dan konfigurasi `SESSION_PATH`.
+
+### Fixed
+
+- Memperbaiki alert login yang tidak muncul ketika `SESSION_PATH` tidak sesuai dengan lokasi aplikasi; cookie session sekarang mengikuti path aplikasi sehingga flash alert gagal login tidak hilang.
+- Menambahkan pesan sukses login agar pengguna mendapat umpan balik setelah berhasil masuk.
+
 ## [0.13.1] - 2026-08-27
 
 ### Added

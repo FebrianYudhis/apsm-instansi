@@ -74,6 +74,7 @@ class LoginController extends Controller
     protected function authenticated(Request $request, $user)
     {
         $this->activeYear->select((int) $request->tahun);
+        Alert::success('Berhasil', 'Selamat datang, '.$user->name.'!');
     }
 
     protected function sendFailedLoginResponse(Request $request)

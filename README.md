@@ -33,6 +33,7 @@ APSM menyediakan ruang kerja internal berdasarkan tahun aktif dan portal publik 
 - Ekspor klasifikasi, surat, berkas, dan alih media ke Excel.
 - Activity log untuk autentikasi, perubahan data, penghapusan, dan ekspor.
 - API berbasis Laravel Sanctum untuk integrasi surat dan data referensi.
+- Server MCP read-only untuk pencarian arsip, detail surat, berkas, statistik, dan referensi.
 - Audit integritas antara data aplikasi dan file dokumen.
 
 ## Alur pemberkasan
@@ -97,6 +98,7 @@ Variabel yang perlu diperiksa pada `.env`:
 | `APP_URL` | URL utama aplikasi. |
 | `APP_PENCIPTA_ARSIP` | Nama pencipta arsip pada dokumen ekspor. |
 | `START_YEAR` | Tahun kerja paling awal yang dapat dipilih. |
+| `SESSION_PATH` | Path cookie session. Gunakan `/` jika aplikasi di root, atau subpath seperti `/apsm` jika aplikasi dipasang di subdirektori. |
 | `DB_*` | Koneksi database aplikasi. |
 | `QUEUE_CONNECTION` | Koneksi queue; gunakan `database` untuk alih media. |
 | `DB_QUEUE_RETRY_AFTER` | Waktu retry queue; nilainya harus lebih dari 900 detik. |
@@ -114,7 +116,7 @@ php artisan optimize:clear
 
 API tersedia di bawah prefix `/api/v1` dan memerlukan Personal Access Token dengan ability `surat:create`.
 
-Kirim token melalui header berikut:
+Token yang dibuat melalui halaman **Token API** juga mendapat ability `arsip:read` untuk server MCP. Kirim token melalui header berikut:
 
 ```http
 Authorization: Bearer TOKEN_ANDA
@@ -133,6 +135,36 @@ Endpoint yang tersedia:
 | `POST` | `/api/v1/surat/keluar` | Mencatat surat keluar. |
 
 Token dapat dibuat dan dicabut melalui halaman **Token API** setelah pengguna login. Halaman tersebut juga memuat panduan field untuk setiap jenis surat.
+
+## MCP server
+
+Server MCP read-only tersedia di `POST /mcp/apsm` untuk AI client yang mendukung MCP HTTP. Endpoint menggunakan Bearer Personal Access Token dengan ability `arsip:read`.
+
+```http
+Authorization: Bearer TOKEN_ANDA
+Accept: application/json, text/event-stream
+```
+
+Tool yang tersedia:
+
+| Tool | Kegunaan |
+| --- | --- |
+| `cari_surat` | Mencari surat masuk, keluar, atau digital. |
+| `detail_surat` | Metadata lengkap satu surat. |
+| `daftar_berkas` | Daftar berkas beserta jumlah isinya. |
+| `isi_berkas` | Surat masuk dan keluar di dalam satu berkas. |
+| `statistik_arsip` | Ringkasan angka arsip per tahun. |
+| `surat_belum_diberkaskan` | Surat yang belum masuk berkas. |
+| `referensi_arsip` | Klasifikasi, sifat akses, status berkas, dan status alih media. |
+
+Tool daftar mendukung `offset` dan `limit` serta mengembalikan `total` dan `terpotong`. `isi_berkas` membatasi maksimal 100 surat per jenis per halaman. Tool tidak mengembalikan isi PDF atau path storage; gunakan `detail_url` untuk membuka halaman aplikasi.
+
+Periksa server dengan:
+
+```bash
+php artisan route:list --path=mcp
+php artisan mcp:inspector mcp/apsm
+```
 
 ## Penyimpanan dokumen
 
@@ -187,11 +219,12 @@ Gunakan `npm run build` untuk menghasilkan aset production.
 app/Console/Commands   Command queue dan operasional
 app/Http               Controller, middleware, request, dan resource API
 app/Jobs               Job pemrosesan dokumen
+app/Mcp                Server dan tool MCP read-only
 app/Models             Model domain aplikasi
 app/Services           Layanan dokumen, berkas, ekspor, dan audit
 database               Migration, seeder, dan factory
 resources/views        Antarmuka internal dan portal publik
-routes                  Route web dan API
+routes                 Route web, API, dan MCP (`ai.php`)
 storage/app/private    Dokumen arsip private
 tests                   Test feature dan unit
 ```
