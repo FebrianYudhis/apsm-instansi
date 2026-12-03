@@ -4,6 +4,12 @@ Semua perubahan penting pada proyek ini didokumentasikan dalam berkas ini.
 
 Format changelog mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan versi mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0] - 2026-12-03
+
+### Changed
+
+- Mengganti submenu **Pindah Tahun** di sidebar menjadi modal pemilih tahun; modal juga dapat dibuka dari tombol tahun di navbar.
+
 ## [0.16.0] - 2026-12-03
 
 ### Added

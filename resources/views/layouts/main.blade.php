@@ -20,7 +20,11 @@
 
         <div class="dashboard-header">
             <nav class="navbar navbar-expand-lg bg-white fixed-top">
-                <a class="navbar-brand" href="{{ route('dashboard') }}">APSM Tahun {{ $activeYear }}</a>
+                <a class="navbar-brand" href="{{ route('dashboard') }}">APSM</a>
+                <button type="button" class="btn btn-sm btn-outline-primary ml-2" data-toggle="modal"
+                    data-target="#yearSwitchModal" title="Pindah tahun">
+                    <i class="fa fa-calendar mr-1"></i>Tahun {{ $activeYear }}
+                </button>
             </nav>
         </div>
 
@@ -110,35 +114,9 @@
                                     </ul>
                                 </div>
                             </li>
-                            <li class="nav-item ">
-                                <a class="nav-link" href="#" data-toggle="collapse" aria-expanded="false"
-                                    data-target="#submenu-2" aria-controls="submenu-2"><i
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" data-toggle="modal" data-target="#yearSwitchModal"><i
                                         class="fa fa-fw fa-calendar"></i>Pindah Tahun</a>
-                                <div id="submenu-2" class="collapse submenu">
-                                    <ul class="nav flex-column">
-                                        <li class="nav-item">
-                                            @php
-                                                $startYear = (int) config('app.start_year', 2025);
-                                                $currentYear = Carbon\Carbon::now()->year;
-                                                $years = range($startYear, $currentYear);
-                                                $yearSwitchRedirectTo = request()->getPathInfo();
-
-                                                if ($queryString = request()->getQueryString()) {
-                                                    $yearSwitchRedirectTo .= '?'.$queryString;
-                                                }
-                                            @endphp
-
-                                            @foreach ($years as $year)
-                                                <form action="{{ route('pindah-tahun', $year) }}" method="POST">
-                                                    @csrf
-                                                    <input type="hidden" name="redirect_to" value="{{ $yearSwitchRedirectTo }}">
-                                                    <button type="submit"
-                                                        class="nav-link border-0 bg-transparent text-left w-100">{{ $year }}</button>
-                                                </form>
-                                            @endforeach
-                                        </li>
-                                    </ul>
-                                </div>
                             </li>
                             <li class="nav-item">
                                 <a href="{{ route('guest') }}" class="nav-link" target="_blank"><i
@@ -176,6 +154,9 @@
             </div>
         </div>
     </div>
+
+    <x-year-switch-modal />
+
     <script src="{{ asset('js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('js/mfa-code-input.min.js') }}"></script>
