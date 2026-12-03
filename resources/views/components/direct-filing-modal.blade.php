@@ -35,8 +35,19 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-light border py-2">
-                        Nomor surat: <strong id="directFilingLetterNumber">-</strong>
+                    <div class="alert alert-light border py-2 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Nomor Surat</span>
+                            <strong id="directFilingLetterNumber" class="text-right ml-2">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <span class="text-muted">Perihal</span>
+                            <strong id="directFilingLetterSubject" class="text-right ml-2">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <span class="text-muted">Tanggal Surat</span>
+                            <strong id="directFilingLetterDate" class="text-right ml-2">-</strong>
+                        </div>
                     </div>
                     <div class="form-group mb-2">
                         <label for="directFilingFilelist">Pilih Berkas Aktif</label>
@@ -56,7 +67,7 @@
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
                     <button id="directFilingSubmit" type="submit" class="btn btn-primary" disabled>
                         <i class="fa fa-folder-open mr-1" aria-hidden="true"></i>
-                        Berkaskan Surat
+                        <span id="directFilingSubmitText">Berkaskan Surat</span>
                     </button>
                 </div>
             </form>

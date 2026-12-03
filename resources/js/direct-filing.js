@@ -13,11 +13,17 @@
         const $filelist = $('#directFilingFilelist');
         const $letterKey = $('#directFilingLetterKey');
         const $letterNumber = $('#directFilingLetterNumber');
+        const $letterSubject = $('#directFilingLetterSubject');
+        const $letterDate = $('#directFilingLetterDate');
         const $status = $('#directFilingStatus');
         const $submit = $('#directFilingSubmit');
+        const $modalLabel = $('#directFilingModalLabel');
+        const $submitText = $('#directFilingSubmitText');
         const attachUrlTemplate = String($config.data('attach-url-template'));
         const attachUrlPlaceholder = String($config.data('attach-url-placeholder'));
         let activeFilelistsRequest = null;
+        let currentFilelistId = '';
+        let isRefile = false;
 
         function matchOptgroup(params, data) {
             if ($.trim(params.term) === '') {
@@ -122,6 +128,11 @@
 
                     $filelist.prop('disabled', false).trigger('change.select2');
                     $status.text('Cari berdasarkan kode klasifikasi atau nama berkas.');
+
+                    if (currentFilelistId && $filelist.find('option[value="' + currentFilelistId + '"]').length > 0) {
+                        $filelist.val(currentFilelistId).trigger('change.select2');
+                        $submit.prop('disabled', false);
+                    }
                 })
                 .fail(function (request, status) {
                     if (status === 'abort') {
@@ -145,8 +156,19 @@
                 return;
             }
 
+            const currentFilelist = String($(this).data('current-filelist') || '');
+            isRefile = /^[1-9]\d*$/.test(currentFilelist);
+            currentFilelistId = isRefile ? currentFilelist : '';
+
             $letterKey.val(selectionKey);
             $letterNumber.text(String($(this).data('letter-number') || '-'));
+            $letterSubject.text(String($(this).data('letter-subject') || '-'));
+            $letterDate.text(String($(this).data('letter-date') || '-'));
+            $modalLabel.html(
+                '<i class="fa fa-folder-open mr-1" aria-hidden="true"></i> ' +
+                (isRefile ? 'Ubah Berkas Surat' : 'Berkaskan Surat')
+            );
+            $submitText.text(isRefile ? 'Ubah Berkas' : 'Berkaskan Surat');
             loadActiveFilelists();
             $modal.modal('show');
         });
@@ -162,6 +184,10 @@
 
             $letterKey.val('');
             $letterNumber.text('-');
+            $letterSubject.text('-');
+            $letterDate.text('-');
+            currentFilelistId = '';
+            isRefile = false;
             resetFilelistOptions();
         });
 
@@ -178,11 +204,13 @@
             }
 
             Swal.fire({
-                title: 'Berkaskan surat ini?',
-                text: 'Surat akan dimasukkan ke berkas aktif yang dipilih.',
+                title: isRefile ? 'Ubah berkas surat ini?' : 'Berkaskan surat ini?',
+                text: isRefile
+                    ? 'Surat akan dipindahkan ke berkas aktif yang dipilih.'
+                    : 'Surat akan dimasukkan ke berkas aktif yang dipilih.',
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonText: 'Ya, berkaskan',
+                confirmButtonText: isRefile ? 'Ya, ubah' : 'Ya, berkaskan',
                 cancelButtonText: 'Batal',
             }).then(function (result) {
                 if (!result.isConfirmed) {

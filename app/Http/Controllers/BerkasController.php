@@ -45,9 +45,11 @@ class BerkasController extends Controller
 
         if ($filelist) {
             Alert::success('Berhasil', 'Berkas Berhasil Ditambahkan');
-        } else {
-            Alert::error('Gagal', 'Berkas Gagal Ditambahkan');
+
+            return redirect()->route('berkas.buka', $filelist->getKey());
         }
+
+        Alert::error('Gagal', 'Berkas Gagal Ditambahkan');
 
         return redirect()->route('surat.berkas');
     }

@@ -29,7 +29,28 @@ class FilelistOperationService
             $incomingIds,
             $outcomingIds
         ): array {
-            $targetFilelist = Filelist::lockForUpdate()->find($targetFilelistId);
+            $sourceFilelistIds = collect()
+                ->merge(
+                    count($incomingIds) > 0
+                        ? Incoming::whereIn('id', $incomingIds)->pluck('filelist_id')
+                        : []
+                )
+                ->merge(
+                    count($outcomingIds) > 0
+                        ? Outcoming::whereIn('id', $outcomingIds)->pluck('filelist_id')
+                        : []
+                )
+                ->filter()
+                ->map(fn ($id): int => (int) $id)
+                ->all();
+
+            $filelists = Filelist::whereIn('id', collect([$targetFilelistId])->merge($sourceFilelistIds)->unique())
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $targetFilelist = $filelists->get($targetFilelistId);
 
             if (
                 ! $targetFilelist
@@ -61,36 +82,44 @@ class FilelistOperationService
                 return ['status' => 'letter_invalid'];
             }
 
+            $letters = $incomingLetters->concat($outgoingLetters);
+
             $startYear = (int) config('app.start_year');
             $currentYear = now()->year;
-            $hasInvalidLetter = $incomingLetters
-                ->concat($outgoingLetters)
-                ->contains(function ($letter) use ($startYear, $currentYear): bool {
-                    return $letter->trashed()
-                        || (int) $letter->tahun < $startYear
-                        || (int) $letter->tahun > $currentYear
-                        || $letter->filelist_id !== null
-                        || (bool) $letter->is_srikandi
-                        || $letter->url_watermarked !== null;
-                });
+            $hasInvalidLetter = $letters->contains(function ($letter) use ($startYear, $currentYear): bool {
+                return $letter->trashed()
+                    || (int) $letter->tahun < $startYear
+                    || (int) $letter->tahun > $currentYear
+                    || (bool) $letter->is_srikandi
+                    || $letter->url_watermarked !== null;
+            });
 
             if ($hasInvalidLetter) {
                 return ['status' => 'letter_invalid'];
             }
 
-            foreach ($incomingLetters as $letter) {
-                $letter->filelist_id = $targetFilelistId;
-                $letter->saveOrFail();
+            $hasInvalidSource = $letters
+                ->filter(fn ($letter): bool => $letter->filelist_id !== null)
+                ->contains(function ($letter) use ($filelists): bool {
+                    $sourceFilelist = $filelists->get((int) $letter->filelist_id);
+
+                    return ! $sourceFilelist
+                        || (int) $sourceFilelist->status_id !== 1
+                        || $sourceFilelist->isAlihMediaLocked();
+                });
+
+            if ($hasInvalidSource) {
+                return ['status' => 'letter_invalid'];
             }
 
-            foreach ($outgoingLetters as $letter) {
+            foreach ($letters as $letter) {
                 $letter->filelist_id = $targetFilelistId;
                 $letter->saveOrFail();
             }
 
             return [
                 'status' => 'updated',
-                'count' => $incomingLetters->count() + $outgoingLetters->count(),
+                'count' => $letters->count(),
             ];
         });
     }

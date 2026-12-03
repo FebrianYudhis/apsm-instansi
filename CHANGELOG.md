@@ -4,6 +4,18 @@ Semua perubahan penting pada proyek ini didokumentasikan dalam berkas ini.
 
 Format changelog mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan versi mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-03
+
+### Added
+
+- Menambahkan akses dari daftar **Klasifikasi** ke berkas terkait: kode klasifikasi dapat diklik dan tersedia aksi **Lihat Berkas** yang membuka daftar berkas terfilter berdasarkan klasifikasi tersebut.
+- Setelah berhasil membuat berkas baru, pengguna otomatis diarahkan membuka berkas tersebut.
+- Pemberkasan langsung dari list **Surat Masuk** dan **Surat Keluar** untuk surat non-SRIKANDI, termasuk memindahkan surat yang sudah diberkaskan ke berkas aktif lain lewat aksi **Ubah Berkas**. Modal pemberkasan menampilkan nomor surat, perihal, dan tanggal surat.
+
+### Changed
+
+- Halaman **Berkas** menampilkan keterangan saat filter kode klasifikasi sedang aktif.
+
 ## [0.17.0] - 2026-12-03
 
 ### Changed

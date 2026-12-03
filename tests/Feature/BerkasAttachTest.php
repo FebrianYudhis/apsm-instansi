@@ -197,25 +197,38 @@ test('filelist contents show detach only for movable letters', function () {
 });
 
 test('attaching is atomic when one selected letter is no longer eligible', function () {
-    $otherFilelist = createAttachFilelist($this->classification, 'Berkas Lain');
     $eligible = createAttachIncoming([
         'nomor_surat' => 'IN-VALID',
         'tahun' => 2025,
     ]);
-    $alreadyFiled = createAttachOutcoming([
-        'nomor_surat' => 'OUT-CHANGED',
-        'filelist_id' => $otherFilelist->id,
+    $ineligible = createAttachIncoming([
+        'nomor_surat' => 'IN-SRIKANDI',
+        'is_srikandi' => true,
     ]);
 
     $this->post(route('berkas.lampirkanBulk', $this->filelist->id), [
         'items' => [
             'masuk:'.$eligible->id,
-            'keluar:'.$alreadyFiled->id,
+            'masuk:'.$ineligible->id,
         ],
     ])->assertRedirect(route('berkas.buka', $this->filelist->id));
 
     expect($eligible->fresh()->filelist_id)->toBeNull()
-        ->and($alreadyFiled->fresh()->filelist_id)->toBe($otherFilelist->id);
+        ->and($ineligible->fresh()->filelist_id)->toBeNull();
+});
+
+test('moves an already filed letter to another active filelist', function () {
+    $sourceFilelist = createAttachFilelist($this->classification, 'Berkas Asal');
+    $filed = createAttachOutcoming([
+        'nomor_surat' => 'OUT-MOVE',
+        'filelist_id' => $sourceFilelist->id,
+    ]);
+
+    $this->post(route('berkas.lampirkanBulk', $this->filelist->id), [
+        'items' => ['keluar:'.$filed->id],
+    ])->assertRedirect(route('berkas.buka', $this->filelist->id));
+
+    expect($filed->fresh()->filelist_id)->toBe($this->filelist->id);
 });
 
 test('duplicate and malformed selection keys are rejected before attaching', function () {
@@ -323,12 +336,16 @@ test('pending filing page offers direct filing into an active filelist', functio
         ->toContain('$filelist.select2')
         ->toContain("data('active-filelists-url')")
         ->toContain('Berkaskan surat ini?')
+        ->toContain("data('letter-subject')")
+        ->toContain("data('letter-date')")
         ->toContain('HTMLFormElement.prototype.submit.call');
 
     $this->get(route('surat.belum-diberkaskan'))
         ->assertOk()
         ->assertSee('id="directFilingModal"', false)
         ->assertSee('id="directFilingFilelist"', false)
+        ->assertSee('id="directFilingLetterSubject"', false)
+        ->assertSee('id="directFilingLetterDate"', false)
         ->assertSee('name="items[]"', false)
         ->assertSee(route('berkas.aktif.list'), false)
         ->assertSee(route('berkas.lampirkanBulk', $sentinelFilelistId), false)
@@ -352,7 +369,7 @@ test('pending filing page offers direct filing into an active filelist', functio
     expect($incoming->fresh()->filelist_id)->toBe($this->filelist->id);
 });
 
-test('incoming and outgoing lists offer direct filing only for eligible letters', function () {
+test('incoming and outgoing lists offer direct filing for non-srikandi letters', function () {
     $eligibleIncoming = createAttachIncoming(['nomor_surat' => 'IN-LIST-ELIGIBLE']);
     $filedIncoming = createAttachIncoming([
         'nomor_surat' => 'IN-LIST-FILED',
@@ -378,8 +395,12 @@ test('incoming and outgoing lists offer direct filing only for eligible letters'
         ->toContain('open-direct-filing-modal')
         ->toContain('fa-folder-open')
         ->toContain("data-letter-key='masuk:{$eligibleIncoming->id}'")
+        ->toContain("data-letter-subject='Surat Masuk'")
+        ->toContain("data-letter-date='09-08-2026'")
         ->and($incomingRows->firstWhere('id', $filedIncoming->id)['aksi'])
-        ->not->toContain('open-direct-filing-modal')
+        ->toContain('open-direct-filing-modal')
+        ->toContain('data-current-filelist')
+        ->toContain('Ubah Berkas')
         ->and($incomingRows->firstWhere('id', $srikandiIncoming->id)['aksi'])
         ->not->toContain('open-direct-filing-modal');
 
@@ -393,6 +414,8 @@ test('incoming and outgoing lists offer direct filing only for eligible letters'
         ->toContain('open-direct-filing-modal')
         ->toContain('fa-folder-open')
         ->toContain("data-letter-key='keluar:{$eligibleOutgoing->id}'")
+        ->toContain("data-letter-subject='Surat Keluar'")
+        ->toContain("data-letter-date='09-08-2026'")
         ->and($outgoingRows->firstWhere('id', $lockedOutgoing->id)['aksi'])
         ->not->toContain('open-direct-filing-modal');
 
@@ -425,6 +448,20 @@ test('direct filing choices contain only active unlocked filelists', function ()
         ->assertJsonMissing(['id' => $inactiveFilelist->id])
         ->assertJsonMissing(['id' => $lockedFilelist->id])
         ->assertJsonMissing(['id' => $deletedFilelist->id]);
+});
+
+test('opens the newly created filelist after creation', function () {
+    $response = $this->post(route('berkas.tambah'), [
+        'kodeKlasifikasi' => $this->classification->id,
+        'namaBerkas' => 'Berkas Baru Otomatis Terbuka',
+        'retensiAktif' => 2,
+        'retensiInaktif' => 3,
+        'keteranganAkhir' => 'Permanen',
+    ]);
+
+    $filelist = Filelist::where('nama_berkas', 'Berkas Baru Otomatis Terbuka')->firstOrFail();
+
+    $response->assertRedirect(route('berkas.buka', $filelist->id));
 });
 
 function createAttachFilelist(

@@ -78,12 +78,25 @@ class AppController extends Controller
             $query = Classification::query();
 
             return DataTables::of($query)
+                ->addColumn('kode_klasifikasi', function ($data) {
+                    $berkasUrl = route('surat.berkas', ['kode_klasifikasi' => $data['kode_klasifikasi']]);
+
+                    return "<a href='".e($berkasUrl)."' class='font-weight-bold text-primary' title='Lihat berkas dengan klasifikasi ini'>".e($data['kode_klasifikasi']).'</a>';
+                })
                 ->addColumn('aksi', function ($data) {
+                    $berkasUrl = route('surat.berkas', ['kode_klasifikasi' => $data['kode_klasifikasi']]);
+
                     $menu = "<div class='dropdown text-center'>";
                     $menu .= "<button class='btn btn-sm btn-light border shadow-none' type='button' data-toggle='dropdown' aria-haspopup='true' aria-expanded='false' title='Menu Aksi' style='width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px;'>";
                     $menu .= "<i class='fa fa-ellipsis-v text-secondary'></i>";
                     $menu .= '</button>';
-                    $menu .= "<div class='dropdown-menu dropdown-menu-right shadow border-0 py-1' style='min-width: 150px;'>";
+                    $menu .= "<div class='dropdown-menu dropdown-menu-right shadow border-0 py-1' style='min-width: 180px;'>";
+
+                    $menu .= "<a href='".e($berkasUrl)."' class='dropdown-item text-info py-2 d-flex align-items-center' title='Lihat Berkas'>";
+                    $menu .= "<i class='fa fa-folder-open mr-2' style='width: 16px; text-align: center;'></i> <span>Lihat Berkas</span>";
+                    $menu .= '</a>';
+
+                    $menu .= "<div class='dropdown-divider my-1'></div>";
 
                     $menu .= "<a href='".e(route('klasifikasi.edit', [$data['id']]))."' class='dropdown-item text-primary py-2 d-flex align-items-center' title='Edit'>";
                     $menu .= "<i class='fa fa-edit mr-2' style='width: 16px; text-align: center;'></i> <span>Edit</span>";
@@ -99,7 +112,7 @@ class AppController extends Controller
                     $menu .= '</div></div>';
 
                     return $menu;
-                })->rawColumns(['aksi'])->toJson();
+                })->rawColumns(['kode_klasifikasi', 'aksi'])->toJson();
         }
 
         $data = [

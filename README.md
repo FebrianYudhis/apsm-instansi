@@ -25,6 +25,8 @@ APSM menyediakan ruang kerja internal berdasarkan tahun aktif dan portal publik 
 
 - Pengelolaan surat masuk, surat keluar, surat digital, klasifikasi, dan berkas arsip.
 - Pemberkasan langsung maupun massal lintas tahun dan jenis surat, retensi, perubahan status arsip, serta pencatatan lokasi simpan.
+- Penelusuran cepat dari klasifikasi ke daftar berkas yang terkait.
+- Pemilih tahun kerja aktif melalui modal dari sidebar atau navbar.
 - Dukungan surat SRIKANDI dan nomor agenda unik per tahun.
 - Dashboard statistik dan prioritas pekerjaan.
 - Portal pencarian arsip publik dengan akses dokumen terkontrol.
@@ -40,8 +42,9 @@ APSM menyediakan ruang kerja internal berdasarkan tahun aktif dan portal publik 
 
 - Pada halaman **Buka Berkas**, gunakan **Lampirkan Surat** untuk mencari surat masuk atau surat keluar dari tahun yang tersedia. Surat dapat dipilih dari beberapa filter dan halaman tabel sebelum dilampirkan sekaligus melalui daftar sementara **Surat Dipilih**.
 - Gunakan tombol PDF pada daftar calon surat untuk memeriksa dokumen di tab baru sebelum memasukkannya ke daftar sementara.
-- Surat juga dapat langsung diberkaskan dari halaman **Surat Belum Diberkaskan**, **Daftar Surat Masuk**, atau **Daftar Surat Keluar** dengan memilih berkas aktif melalui tombol berikon folder.
-- Aksi pemberkasan hanya tersedia untuk surat non-SRIKANDI yang belum berada dalam berkas dan tidak terkunci oleh proses alih media. Surat yang sudah berada dalam berkas lain tetap dipindahkan melalui **Pindahkan Terpilih**.
+- Surat juga dapat langsung diberkaskan dari halaman **Surat Belum Diberkaskan**, **Daftar Surat Masuk**, atau **Daftar Surat Keluar** dengan memilih berkas aktif melalui aksi berikon folder. Modal pemberkasan menampilkan nomor surat, perihal, dan tanggal surat.
+- Aksi pemberkasan tersedia untuk surat non-SRIKANDI yang tidak ber-watermark dan tidak terkunci alih media. Surat yang belum diberkaskan akan dilampirkan, sedangkan surat yang sudah berada dalam berkas dapat dipindahkan ke berkas aktif lain melalui aksi **Ubah Berkas** pada daftar surat.
+- Membuat berkas baru akan langsung membuka halaman berkas tersebut agar surat dapat segera dilampirkan.
 - Untuk melepaskan surat dari pemberkasan tanpa menghapus suratnya, gunakan tombol **Keluarkan dari Berkas** pada Daftar Isi Berkas dan setujui konfirmasi yang ditampilkan.
 
 ## Persyaratan

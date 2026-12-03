@@ -278,6 +278,17 @@
                         </a>
                     </div>
                 @endif
+                @if (request('kode_klasifikasi'))
+                    <div class="alert alert-info d-flex justify-content-between align-items-center">
+                        <span>
+                            Menampilkan berkas dengan kode klasifikasi
+                            <strong>{{ request('kode_klasifikasi') }}</strong>.
+                        </span>
+                        <a href="{{ route('surat.berkas') }}" class="btn btn-sm btn-outline-dark">
+                            Hapus Filter
+                        </a>
+                    </div>
+                @endif
                 <div class="alert alert-info">
                     Total Berkas: <strong id="totalBerkas">0</strong>
                     <span class="ml-2">(Total Keseluruhan: <strong id="totalBerkasAll">0</strong>)</span>

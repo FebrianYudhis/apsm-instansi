@@ -8,10 +8,12 @@ use App\Models\Outcoming;
 use App\Services\ActiveYear;
 use App\Services\DocumentService;
 use App\Services\SuratFilterQuery;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 use Yajra\DataTables\DataTables;
 
 class SuratListController extends Controller
@@ -118,13 +120,18 @@ class SuratListController extends Controller
                 $jenis = (string) $data->jenis;
                 $selectionKey = $jenis.':'.(int) $data->id;
                 $letterNumber = (string) ($data->nomor_surat ?: '-');
+                $letterSubject = (string) ($data->perihal ?: '-');
+                $letterDate = $this->formatTanggal($data->tanggal_surat ?: $data->tanggal_pencatatan);
+                $details = " data-letter-number='".e($letterNumber)."'"
+                    ." data-letter-subject='".e($letterSubject)."'"
+                    ." data-letter-date='".e($letterDate)."'";
 
                 return "<div class='d-flex justify-content-center'>"
                     ."<a href='".e(route('surat.detailItem', [$jenis, $data->id]))
                     ."' target='_blank' rel='noopener noreferrer' class='btn btn-info btn-sm mr-1' title='Lihat Detail'>"
                     ."<i class='fa fa-eye'></i></a>"
                     ."<button type='button' class='btn btn-primary btn-sm open-direct-filing-modal' "
-                    ."data-letter-key='".e($selectionKey)."' data-letter-number='".e($letterNumber)."' "
+                    ."data-letter-key='".e($selectionKey)."'".$details.' '
                     ."title='Berkaskan Surat' aria-label='Berkaskan Surat'>"
                     ."<i class='fa fa-folder-open' aria-hidden='true'></i></button>"
                     .'</div>';
@@ -184,18 +191,43 @@ class SuratListController extends Controller
 
     private function directFilingButton(object $data, string $jenis): string
     {
-        if ($data->filelist_id !== null
-            || (bool) $data->is_srikandi
-            || $data->url_watermarked !== null) {
+        if ((bool) $data->is_srikandi
+            || $data->url_watermarked !== null
+            || $data->isAlihMediaLocked()) {
             return '';
         }
 
+        $isFiled = $data->filelist_id !== null;
         $selectionKey = $jenis.':'.(int) $data->id;
         $letterNumber = (string) ($data->nomor_surat ?: '-');
+        $letterSubject = (string) ($data->perihal ?: '-');
+        $letterDate = $this->formatTanggal(
+            $jenis === 'masuk' ? ($data->tanggal_surat ?: $data->tanggal_diterima) : $data->tanggal_surat
+        );
+        $label = $isFiled ? 'Ubah Berkas' : 'Berkaskan Surat';
+        $icon = $isFiled ? 'fa-exchange-alt' : 'fa-folder-open';
+        $currentFilelist = $isFiled
+            ? " data-current-filelist='".e((string) $data->filelist_id)."'"
+            : '';
 
         return "<button type='button' class='dropdown-item text-primary py-2 d-flex align-items-center open-direct-filing-modal' "
-            ."data-letter-key='".e($selectionKey)."' data-letter-number='".e($letterNumber)."' "
-            ."title='Berkaskan Surat' aria-label='Berkaskan Surat'>"
-            ."<i class='fa fa-folder-open mr-2' style='width: 16px; text-align: center;' aria-hidden='true'></i> <span>Berkaskan Surat</span></button>";
+            ."data-letter-key='".e($selectionKey)."' data-letter-number='".e($letterNumber)."'"
+            ." data-letter-subject='".e($letterSubject)."' data-letter-date='".e($letterDate)."'"
+            .$currentFilelist
+            ." title='".e($label)."' aria-label='".e($label)."'>"
+            ."<i class='fa ".$icon." mr-2' style='width: 16px; text-align: center;' aria-hidden='true'></i> <span>".e($label).'</span></button>';
+    }
+
+    private function formatTanggal(mixed $value): string
+    {
+        if (empty($value)) {
+            return '-';
+        }
+
+        try {
+            return Carbon::parse($value)->format('d-m-Y');
+        } catch (Throwable) {
+            return (string) $value;
+        }
     }
 }
