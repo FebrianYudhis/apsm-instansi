@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Middleware\RequirePersonalAccessToken;
-use App\Mcp\Servers\ApsmArsipServer;
+use App\Mcp\Servers\ApsmServer;
 use App\Mcp\Tools\CariSurat;
 use App\Mcp\Tools\DaftarBerkas;
 use App\Mcp\Tools\DetailSurat;
 use App\Mcp\Tools\IsiBerkas;
-use App\Mcp\Tools\ReferensiArsip;
-use App\Mcp\Tools\StatistikArsip;
+use App\Mcp\Tools\Referensi;
+use App\Mcp\Tools\Statistik;
 use App\Mcp\Tools\SuratBelumDiberkaskan;
 use App\Models\Access;
 use App\Models\AlihMediaStatus;
@@ -56,7 +56,7 @@ it('searches letters by year and keyword and returns safe detail links', functio
         'tahun' => now()->subYear()->year,
     ]);
 
-    $response = ApsmArsipServer::tool(CariSurat::class, [
+    $response = ApsmServer::tool(CariSurat::class, [
         'jenis' => 'masuk',
         'tahun' => now()->year,
         'kata_kunci' => 'Undangan',
@@ -100,7 +100,7 @@ it('paginates letter search results', function () {
         'filelist_id' => null,
     ]);
 
-    ApsmArsipServer::tool(CariSurat::class, [
+    ApsmServer::tool(CariSurat::class, [
         'jenis' => 'masuk',
         'tahun' => now()->year,
         'limit' => 1,
@@ -117,7 +117,7 @@ it('paginates letter search results', function () {
                 ->etc();
         });
 
-    ApsmArsipServer::tool(CariSurat::class, [
+    ApsmServer::tool(CariSurat::class, [
         'jenis' => 'masuk',
         'tahun' => now()->year,
         'limit' => 1,
@@ -152,7 +152,7 @@ it('returns detail and excludes soft deleted letters', function () {
         'filelist_id' => $filelist->getKey(),
     ]);
 
-    ApsmArsipServer::tool(DetailSurat::class, [
+    ApsmServer::tool(DetailSurat::class, [
         'jenis' => 'masuk',
         'id' => $letter->getKey(),
     ])
@@ -169,7 +169,7 @@ it('returns detail and excludes soft deleted letters', function () {
 
     $letter->delete();
 
-    ApsmArsipServer::tool(DetailSurat::class, [
+    ApsmServer::tool(DetailSurat::class, [
         'jenis' => 'masuk',
         'id' => $letter->getKey(),
     ])->assertHasErrors(['tidak ditemukan']);
@@ -198,7 +198,7 @@ it('lists filelists and their contents with counts', function () {
         'filelist_id' => $filelist->getKey(),
     ]);
 
-    ApsmArsipServer::tool(DaftarBerkas::class, ['q' => 'Program'])
+    ApsmServer::tool(DaftarBerkas::class, ['q' => 'Program'])
         ->assertOk()
         ->assertStructuredContent(function ($json) use ($filelist): void {
             $json->where('total', 1)
@@ -208,7 +208,7 @@ it('lists filelists and their contents with counts', function () {
                 ->etc();
         });
 
-    ApsmArsipServer::tool(IsiBerkas::class, ['id' => $filelist->getKey()])
+    ApsmServer::tool(IsiBerkas::class, ['id' => $filelist->getKey()])
         ->assertOk()
         ->assertStructuredContent(function ($json) use ($filelist, $incoming, $outcoming): void {
             $json->where('berkas.id', $filelist->getKey())
@@ -255,7 +255,7 @@ it('paginates content inside a filelist', function () {
         ]),
     ]);
 
-    ApsmArsipServer::tool(IsiBerkas::class, [
+    ApsmServer::tool(IsiBerkas::class, [
         'id' => $filelist->getKey(),
         'limit' => 1,
         'offset' => 1,
@@ -271,7 +271,7 @@ it('paginates content inside a filelist', function () {
                 ->etc();
         });
 
-    ApsmArsipServer::tool(IsiBerkas::class, [
+    ApsmServer::tool(IsiBerkas::class, [
         'id' => $filelist->getKey(),
         'limit' => 1,
         'offset' => 2,
@@ -303,7 +303,7 @@ it('paginates filelists', function () {
         'status_id' => $status->getKey(),
     ]);
 
-    ApsmArsipServer::tool(DaftarBerkas::class, ['limit' => 1, 'offset' => 1])
+    ApsmServer::tool(DaftarBerkas::class, ['limit' => 1, 'offset' => 1])
         ->assertOk()
         ->assertStructuredContent(function ($json) use ($second): void {
             $json->where('total', 2)
@@ -345,7 +345,7 @@ it('returns statistics for the selected year only', function () {
     ]);
     Digital::factory()->create();
 
-    ApsmArsipServer::tool(StatistikArsip::class, ['tahun' => now()->year])
+    ApsmServer::tool(Statistik::class, ['tahun' => now()->year])
         ->assertOk()
         ->assertStructuredContent(function ($json): void {
             $json->where('tahun', now()->year)
@@ -371,7 +371,7 @@ it('lists pending filing letters without srikandi', function () {
         'tahun' => now()->year,
     ]);
 
-    ApsmArsipServer::tool(SuratBelumDiberkaskan::class, [
+    ApsmServer::tool(SuratBelumDiberkaskan::class, [
         'tahun' => now()->year,
         'jenis' => 'masuk',
     ])
@@ -403,7 +403,7 @@ it('paginates pending filing letters across both types', function () {
         'filelist_id' => null,
     ]);
 
-    ApsmArsipServer::tool(SuratBelumDiberkaskan::class, [
+    ApsmServer::tool(SuratBelumDiberkaskan::class, [
         'tahun' => now()->year,
         'jenis' => 'semua',
         'limit' => 1,
@@ -419,7 +419,7 @@ it('paginates pending filing letters across both types', function () {
                 ->etc();
         });
 
-    ApsmArsipServer::tool(SuratBelumDiberkaskan::class, [
+    ApsmServer::tool(SuratBelumDiberkaskan::class, [
         'tahun' => now()->year,
         'jenis' => 'semua',
         'limit' => 1,
@@ -449,7 +449,7 @@ it('returns every reference category', function () {
         'status_berkas' => ['nama_status' => $status->nama_status],
         'status_alih_media' => ['nama_status' => $alihMedia->nama_status],
     ] as $category => $expected) {
-        ApsmArsipServer::tool(ReferensiArsip::class, ['kategori' => $category])
+        ApsmServer::tool(Referensi::class, ['kategori' => $category])
             ->assertOk()
             ->assertStructuredContent(function ($json) use ($expected): void {
                 foreach ($expected as $key => $value) {
@@ -469,13 +469,13 @@ it('defaults to the current year and rejects years outside the allowed range', f
         'filelist_id' => null,
     ]);
 
-    ApsmArsipServer::tool(CariSurat::class, ['jenis' => 'masuk'])
+    ApsmServer::tool(CariSurat::class, ['jenis' => 'masuk'])
         ->assertOk()
         ->assertStructuredContent(function ($json): void {
             $json->where('tahun', now()->year)->where('total', 1)->etc();
         });
 
-    ApsmArsipServer::tool(CariSurat::class, [
+    ApsmServer::tool(CariSurat::class, [
         'jenis' => 'masuk',
         'tahun' => now()->addYear()->year,
     ])->assertHasErrors(['Tahun']);
@@ -484,34 +484,34 @@ it('defaults to the current year and rejects years outside the allowed range', f
 it('protects the MCP endpoint with sanctum and the arsip read ability', function () {
     $user = User::factory()->create();
 
-    $this->postJson('/mcp/apsm', mcpInitializePayload())->assertUnauthorized();
+    $this->postJson('/mcp', mcpInitializePayload())->assertUnauthorized();
 
     $withoutAbility = $user->createToken('Tanpa baca arsip', ['surat:create'])->plainTextToken;
 
     $this->withToken($withoutAbility)
-        ->postJson('/mcp/apsm', mcpInitializePayload())
+        ->postJson('/mcp', mcpInitializePayload())
         ->assertForbidden();
 
     $this->app['auth']->forgetGuards();
 
-    $token = $user->createToken('MCP', ['arsip:read'])->plainTextToken;
+    $token = $user->createToken('MCP', ['mcp:read'])->plainTextToken;
 
     $this->withHeaders([
         'Authorization' => "Bearer {$token}",
         'Accept' => 'application/json, text/event-stream',
     ])
-        ->postJson('/mcp/apsm', mcpInitializePayload())
+        ->postJson('/mcp', mcpInitializePayload())
         ->assertOk()
-        ->assertJsonPath('result.serverInfo.name', 'APSM Arsip');
+        ->assertJsonPath('result.serverInfo.name', 'APSM');
 
     $route = collect(Route::getRoutes()->getRoutes())
-        ->first(fn ($route) => $route->uri() === 'mcp/apsm' && in_array('POST', $route->methods(), true));
+        ->first(fn ($route) => $route->uri() === 'mcp' && in_array('POST', $route->methods(), true));
 
     expect($route)->not->toBeNull()
         ->and($route->gatherMiddleware())
         ->toContain('auth:sanctum')
         ->toContain(RequirePersonalAccessToken::class)
-        ->toContain('abilities:arsip:read')
+        ->toContain('abilities:mcp:read')
         ->toContain('throttle:api');
 });
 

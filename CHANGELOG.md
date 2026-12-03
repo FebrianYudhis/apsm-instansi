@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek ini didokumentasikan dalam berkas ini.
 
 Format changelog mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan versi mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-12-03
+
+### Changed
+
+- Memindahkan endpoint server MCP dari `POST /mcp/apsm` menjadi `POST /mcp`; nama server MCP kini `APSM` (sebelumnya `APSM Arsip`).
+- Mengganti ability token MCP dari `arsip:read` menjadi `mcp:read`. Token lama dengan ability `arsip:read` tidak lagi berlaku dan harus dibuat ulang melalui halaman **Token API**.
+- Menyeragamkan identifier kode server MCP: `ApsmArsipServer` menjadi `ApsmServer`, tool `StatistikArsip` menjadi `Statistik`, tool `ReferensiArsip` menjadi `Referensi`, dan berkas uji `McpArsipServerTest` menjadi `McpServerTest`. Nama tool yang terekspos (`statistik_arsip`, `referensi_arsip`) tidak berubah.
+- Menaikkan versi server MCP dari `0.1.0` menjadi `0.2.0`.
+
 ## [0.14.0] - 2026-12-01
 
 ### Added

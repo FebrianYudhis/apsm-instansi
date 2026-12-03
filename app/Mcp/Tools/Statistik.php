@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Tool;
     'Menampilkan ringkasan angka arsip untuk satu tahun: surat masuk/keluar, surat digital, '
     .'berkas per status dan retensi, status alih media, surat belum diberkaskan, dan berkas tanpa isi.'
 )]
-class StatistikArsip extends Tool
+class Statistik extends Tool
 {
     use InteractsWithArsip;
 

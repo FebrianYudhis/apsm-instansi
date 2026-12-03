@@ -1,10 +1,10 @@
 <a id="readme-top"></a>
 
 <p align="center">
-    <img src="public/gambar/icon/Logo.png" alt="Logo APSM Instansi" width="120">
+    <img src="public/gambar/icon/Logo.png" alt="Logo APSM" width="120">
 </p>
 
-<h1 align="center">APSM Instansi</h1>
+<h1 align="center">APSM</h1>
 
 <p align="center">
     Aplikasi pengelolaan surat dan arsip untuk pencatatan, pemberkasan, penelusuran, retensi, dan alih media.
@@ -116,7 +116,7 @@ php artisan optimize:clear
 
 API tersedia di bawah prefix `/api/v1` dan memerlukan Personal Access Token dengan ability `surat:create`.
 
-Token yang dibuat melalui halaman **Token API** juga mendapat ability `arsip:read` untuk server MCP. Kirim token melalui header berikut:
+Token yang dibuat melalui halaman **Token API** juga mendapat ability `mcp:read` untuk server MCP. Kirim token melalui header berikut:
 
 ```http
 Authorization: Bearer TOKEN_ANDA
@@ -138,7 +138,7 @@ Token dapat dibuat dan dicabut melalui halaman **Token API** setelah pengguna lo
 
 ## MCP server
 
-Server MCP read-only tersedia di `POST /mcp/apsm` untuk AI client yang mendukung MCP HTTP. Endpoint menggunakan Bearer Personal Access Token dengan ability `arsip:read`.
+Server MCP read-only tersedia di `POST /mcp` untuk AI client yang mendukung MCP HTTP. Endpoint menggunakan Bearer Personal Access Token dengan ability `mcp:read`.
 
 ```http
 Authorization: Bearer TOKEN_ANDA
@@ -163,7 +163,7 @@ Periksa server dengan:
 
 ```bash
 php artisan route:list --path=mcp
-php artisan mcp:inspector mcp/apsm
+php artisan mcp:inspector mcp
 ```
 
 ## Penyimpanan dokumen

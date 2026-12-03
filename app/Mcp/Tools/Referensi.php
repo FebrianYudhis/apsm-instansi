@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tool;
 #[Description(
     'Menampilkan data referensi arsip: klasifikasi, sifat akses, status berkas, atau status alih media.'
 )]
-class ReferensiArsip extends Tool
+class Referensi extends Tool
 {
     use InteractsWithArsip;
 
