@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePersonalAccessTokenRequest;
+use App\Support\TokenHistory;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -14,7 +15,7 @@ class PersonalAccessTokenController extends Controller
     {
         return view('app.api-tokens.index', [
             'judul' => 'Token API',
-            'tokens' => $request->user()->tokens()->latest()->get(),
+            'tokens' => TokenHistory::for($request->user()),
         ]);
     }
 
@@ -22,9 +23,10 @@ class PersonalAccessTokenController extends Controller
     {
         $user = $request->user();
         $expiresAt = now()->addDays($request->integer('expires_in_days'));
+        $abilities = array_values($request->input('abilities', []));
         $newToken = $user->createToken(
             $request->string('name')->trim()->toString(),
-            ['surat:create', 'mcp:read'],
+            $abilities,
             $expiresAt
         );
 

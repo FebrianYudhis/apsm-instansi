@@ -19,21 +19,14 @@ it('shows only tokens owned by the authenticated user', function () {
         ->get(route('api-tokens.index'))
         ->assertSuccessful()
         ->assertSee('Token Milik Sendiri')
-        ->assertSee('Buka panduan pengisian')
-        ->assertSee('Panduan Pengisian API Surat')
-        ->assertSee('Surat Masuk SRIKANDI')
-        ->assertSee('Surat Masuk Non-SRIKANDI')
-        ->assertSee('Surat Keluar SRIKANDI')
-        ->assertSee('Surat Keluar Non-SRIKANDI')
-        ->assertSee('id="apiGuideModal"', false)
-        ->assertSee('data-target="#apiGuideModal"', false)
-        ->assertSee('data-target="#apiGuideIncoming"', false)
-        ->assertSee('data-target="#apiGuideIncomingSrikandi"', false)
-        ->assertSee('data-target="#apiGuideIncomingManual"', false)
-        ->assertSee('data-target="#apiGuideIncomingCekAgenda"', false)
-        ->assertSee('data-target="#apiGuideOutgoing"', false)
-        ->assertSee('data-target="#apiGuideOutgoingSrikandi"', false)
-        ->assertSee('data-target="#apiGuideOutgoingManual"', false)
+        ->assertSee('Token Aktif')
+        ->assertSee('Token Tidak Aktif')
+        ->assertSee('Buat Personal Access Token')
+        ->assertSee('surat:create')
+        ->assertSee('mcp:read')
+        ->assertSee('Pelajari di dokumentasi')
+        ->assertSee(route('docs.api'))
+        ->assertSee(route('docs.mcp'))
         ->assertDontSee('Token Milik Orang Lain');
 });
 
@@ -59,6 +52,7 @@ it('allows a user to create a personal access token for their own account', func
 
     $response = $this->actingAs($user)->post(route('api-tokens.store'), [
         'name' => 'Integrasi SRIKANDI',
+        'abilities' => ['surat:create', 'mcp:read'],
         'current_password' => 'password-aman',
         'expires_in_days' => 90,
     ]);
@@ -100,6 +94,7 @@ it('requires the current password before creating a token', function () {
         ->from(route('api-tokens.index'))
         ->post(route('api-tokens.store'), [
             'name' => 'Integrasi',
+            'abilities' => ['surat:create'],
             'current_password' => 'password-salah',
             'expires_in_days' => 365,
         ])
@@ -126,6 +121,7 @@ it('enforces the token management rate limit', function () {
         $this->actingAs($user)
             ->post(route('api-tokens.store'), [
                 'name' => "Integrasi {$attempt}",
+                'abilities' => ['surat:create', 'mcp:read'],
                 'current_password' => 'password-aman',
                 'expires_in_days' => 30,
             ])
@@ -135,6 +131,7 @@ it('enforces the token management rate limit', function () {
     $this->actingAs($user)
         ->post(route('api-tokens.store'), [
             'name' => 'Integrasi Keenam',
+            'abilities' => ['surat:create'],
             'current_password' => 'password-aman',
             'expires_in_days' => 30,
         ])
@@ -174,4 +171,94 @@ it('allows a user to revoke only their own token', function () {
         ->assertRedirect(route('api-tokens.index'));
 
     expect($token->fresh())->toBeNull();
+});
+
+it('requires at least one ability when creating a token', function () {
+    $user = User::factory()->create([
+        'password' => Hash::make('password-aman'),
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('api-tokens.index'))
+        ->post(route('api-tokens.store'), [
+            'name' => 'Tanpa ability',
+            'abilities' => [],
+            'current_password' => 'password-aman',
+            'expires_in_days' => 30,
+        ])
+        ->assertRedirect(route('api-tokens.index'))
+        ->assertSessionHasErrors('abilities');
+
+    expect($user->tokens()->count())->toBe(0);
+});
+
+it('rejects an unknown ability', function () {
+    $user = User::factory()->create([
+        'password' => Hash::make('password-aman'),
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('api-tokens.index'))
+        ->post(route('api-tokens.store'), [
+            'name' => 'Ability palsu',
+            'abilities' => ['hack:all'],
+            'current_password' => 'password-aman',
+            'expires_in_days' => 30,
+        ])
+        ->assertSessionHasErrors('abilities.0');
+
+    expect($user->tokens()->count())->toBe(0);
+});
+
+it('stores only the selected abilities', function () {
+    $user = User::factory()->create([
+        'password' => Hash::make('password-aman'),
+    ]);
+
+    $response = $this->actingAs($user)->post(route('api-tokens.store'), [
+        'name' => 'Hanya MCP',
+        'abilities' => ['mcp:read'],
+        'current_password' => 'password-aman',
+        'expires_in_days' => 30,
+    ]);
+
+    $token = PersonalAccessToken::findToken($response->getSession()->get('plain_text_token'));
+
+    expect($token->abilities)->toBe(['mcp:read']);
+});
+
+it('shows a revoked token in the history with dicabut status', function () {
+    $user = User::factory()->create([
+        'password' => Hash::make('password-aman'),
+    ]);
+
+    $this->actingAs($user)->post(route('api-tokens.store'), [
+        'name' => 'Integrasi Dicabut',
+        'abilities' => ['surat:create', 'mcp:read'],
+        'current_password' => 'password-aman',
+        'expires_in_days' => 90,
+    ]);
+
+    $token = $user->tokens()->firstOrFail();
+
+    $this->actingAs($user)
+        ->delete(route('api-tokens.destroy', $token->getKey()))
+        ->assertRedirect(route('api-tokens.index'));
+
+    $this->actingAs($user)
+        ->get(route('api-tokens.index'))
+        ->assertSuccessful()
+        ->assertSee('Integrasi Dicabut')
+        ->assertSee('Dicabut');
+});
+
+it('shows an expired token with kedaluwarsa status', function () {
+    $user = User::factory()->create();
+    $user->createToken('Integrasi Lama', ['mcp:read'], now()->subDay());
+
+    $this->actingAs($user)
+        ->get(route('api-tokens.index'))
+        ->assertSuccessful()
+        ->assertSee('Integrasi Lama')
+        ->assertSee('Kedaluwarsa');
 });

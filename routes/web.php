@@ -10,6 +10,7 @@ use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\BerkasExportController;
 use App\Http\Controllers\BerkasStatusController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocsController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\KlasifikasiController;
@@ -64,6 +65,11 @@ Route::middleware(['auth', EnsureActiveYear::class])->group(function () {
         ->whereNumber('token');
 
     Route::get('mfa', [MfaController::class, 'index'])->name('mfa.index');
+
+    Route::get('docs/api', [DocsController::class, 'api'])->name('docs.api');
+    Route::get('docs/api.md', [DocsController::class, 'apiMarkdown'])->name('docs.api.markdown');
+    Route::get('docs/mcp', [DocsController::class, 'mcp'])->name('docs.mcp');
+    Route::get('docs/mcp.md', [DocsController::class, 'mcpMarkdown'])->name('docs.mcp.markdown');
 
     Route::post('pindah-tahun/{tahun}', [YearController::class, 'switch'])
         ->name('pindah-tahun')->whereNumber('tahun');

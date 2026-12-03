@@ -116,7 +116,7 @@ php artisan optimize:clear
 
 API tersedia di bawah prefix `/api/v1` dan memerlukan Personal Access Token dengan ability `surat:create`.
 
-Token yang dibuat melalui halaman **Token API** juga mendapat ability `mcp:read` untuk server MCP. Kirim token melalui header berikut:
+Token yang dibuat melalui halaman **Token API** dapat diberi ability `surat:create` (API) dan/atau `mcp:read` (MCP) sesuai kebutuhan. Kirim token melalui header berikut:
 
 ```http
 Authorization: Bearer TOKEN_ANDA
@@ -134,7 +134,7 @@ Endpoint yang tersedia:
 | `POST` | `/api/v1/surat/masuk` | Mencatat surat masuk. |
 | `POST` | `/api/v1/surat/keluar` | Mencatat surat keluar. |
 
-Token dapat dibuat dan dicabut melalui halaman **Token API** setelah pengguna login. Halaman tersebut juga memuat panduan field untuk setiap jenis surat.
+Token dapat dibuat dan dicabut melalui halaman **Token API** setelah pengguna login. Panduan field untuk setiap jenis surat tersedia di halaman dokumentasi `/docs/api`, sedangkan dokumentasi server MCP ada di `/docs/mcp`; keduanya juga tersedia dalam format Markdown (`/docs/api.md`, `/docs/mcp.md`).
 
 ## MCP server
 

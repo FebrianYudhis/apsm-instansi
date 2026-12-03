@@ -4,6 +4,22 @@ Semua perubahan penting pada proyek ini didokumentasikan dalam berkas ini.
 
 Format changelog mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan versi mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-12-03
+
+### Added
+
+- Menambahkan halaman dokumentasi khusus pengguna login: `/docs/api` (panduan dan daftar endpoint API) dan `/docs/mcp` (koneksi dan daftar tool MCP), dengan tab navigasi dan tombol salin blok kode.
+- Menambahkan versi Markdown dokumentasi di `/docs/api.md` dan `/docs/mcp.md` (dengan `Content-Type: text/markdown`) untuk dibaca AI, serta tautan "Markdown untuk AI" pada halaman dokumentasi.
+- Menambahkan pemilihan ability saat membuat token (checkbox, minimal satu) dengan deskripsi dan tautan dokumentasi, didefinisikan pada `config/api-abilities.php`.
+- Menambahkan riwayat token pada halaman **Token API**: tabel **Token Aktif** dan **Token Tidak Aktif** (kedaluwarsa dan dicabut) yang menggabungkan data token aktif dengan log pembuatan/pencabutan.
+
+### Changed
+
+- Memindahkan panduan pengisian API dari modal `api-guide-modal` ke halaman `/docs/api`; modal dihapus dari halaman Token API.
+- Memfokuskan halaman Token API pada pembuatan token dan riwayat token, dengan tautan ke dokumentasi API dan MCP.
+- Halaman Token API kini menyimpan hanya ability yang dipilih pengguna, bukan keduanya secara otomatis.
+- Menyelaraskan warna halaman dokumentasi dengan palet tema aplikasi.
+
 ## [0.15.0] - 2026-12-03
 
 ### Changed

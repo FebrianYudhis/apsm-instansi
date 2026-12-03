@@ -46,6 +46,14 @@ class ApsmServer extends Server
     protected array $resources = [];
 
     /**
+     * @return array<int, class-string>
+     */
+    public static function toolClasses(): array
+    {
+        return (new \ReflectionClass(static::class))->getDefaultProperties()['tools'] ?? [];
+    }
+
+    /**
      * @var array<int, class-string>
      */
     protected array $prompts = [];

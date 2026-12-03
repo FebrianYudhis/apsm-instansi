@@ -1,6 +1,13 @@
 @extends('layouts.main')
 
 @section('konten')
+    @php
+        $abilities = config('api-abilities');
+        $selectedAbilities = (array) old('abilities', array_keys($abilities));
+        $activeTokens = $tokens->where('status', 'aktif')->values();
+        $inactiveTokens = $tokens->whereIn('status', ['kedaluwarsa', 'dicabut'])->values();
+    @endphp
+
     @if (session('plain_text_token'))
         <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm p-4 mb-4" role="alert"
             style="border-left: 5px solid #ffc107 !important; background-color: #fffdf5; border-radius: 8px;">
@@ -63,15 +70,15 @@
     @endif
 
     <div class="row">
-        <div class="col-xl-5 col-lg-6 col-md-12">
+        <div class="col-xl-7 col-lg-6 col-md-12">
             <div class="card">
                 <div class="card-header">
                     <h3 class="mb-0">Buat Personal Access Token</h3>
                 </div>
                 <div class="card-body">
                     <p class="text-muted">
-                        Token ini dapat digunakan untuk menambahkan surat masuk dan surat keluar melalui API,
-                        serta membaca data arsip melalui server MCP di <code>/mcp</code>.
+                        Pilih ability sesuai kebutuhan integrasi. Token hanya dapat mengakses fitur yang
+                        abilitynya dipilih.
                     </p>
 
                     <form action="{{ route('api-tokens.store') }}" method="POST" autocomplete="off">
@@ -83,6 +90,37 @@
                                 placeholder="Contoh: Integrasi SRIKANDI" maxlength="100" required>
                             @error('name')
                                 <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label class="d-block">Ability</label>
+                            @foreach ($abilities as $key => $ability)
+                                <div class="custom-control custom-checkbox mb-2">
+                                    <input type="checkbox"
+                                        class="custom-control-input"
+                                        id="ability-{{ \Illuminate\Support\Str::slug($key) }}"
+                                        name="abilities[]" value="{{ $key }}"
+                                        @checked(in_array($key, $selectedAbilities, true))>
+                                    <label class="custom-control-label"
+                                        for="ability-{{ \Illuminate\Support\Str::slug($key) }}">
+                                        <strong>{{ $ability['label'] }}</strong>
+                                        <code class="ml-1">{{ $key }}</code>
+                                        <span class="d-block text-muted small">
+                                            {{ $ability['description'] }}
+                                            <a href="{{ route($ability['docs']) }}" target="_blank" rel="noopener">
+                                                Pelajari di dokumentasi
+                                                <i class="fa fa-external-link-alt ml-1"></i>
+                                            </a>
+                                        </span>
+                                    </label>
+                                </div>
+                            @endforeach
+                            @error('abilities')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
+                            @error('abilities.*')
+                                <div class="text-danger small">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -118,33 +156,21 @@
             </div>
         </div>
 
-        <div class="col-xl-7 col-lg-6 col-md-12">
+        <div class="col-xl-5 col-lg-6 col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="mb-0">Cara menggunakan API</h3>
+                    <h3 class="mb-0">Dokumentasi</h3>
                 </div>
                 <div class="card-body">
-                    <p>Kirim PDF sebagai <code>multipart/form-data</code> dan sertakan header berikut:</p>
-                    <pre class="bg-light border rounded p-3"><code>Authorization: Bearer TOKEN_ANDA
-Accept: application/json</code></pre>
-                    <dl class="row mb-3">
-                        <dt class="col-sm-4">Surat masuk</dt>
-                        <dd class="col-sm-8"><code>POST {{ route('api.v1.surat.masuk.store') }}</code></dd>
-                        <dt class="col-sm-4">Surat keluar</dt>
-                        <dd class="col-sm-8"><code>POST {{ route('api.v1.surat.keluar.store') }}</code></dd>
-                        <dt class="col-sm-4">Identitas token</dt>
-                        <dd class="col-sm-8"><code>GET {{ route('api.v1.me') }}</code></dd>
-                        <dt class="col-sm-4">Sifat akses</dt>
-                        <dd class="col-sm-8"><code>GET {{ route('api.v1.references.accesses') }}</code></dd>
-                        <dt class="col-sm-4">Berkas aktif</dt>
-                        <dd class="col-sm-8"><code>GET {{ route('api.v1.references.active-filelists') }}</code></dd>
-                        <dt class="col-sm-4">Detail seluruh berkas</dt>
-                        <dd class="col-sm-8"><code>GET {{ route('api.v1.berkas.index') }}</code></dd>
-                    </dl>
-                    <button type="button" class="btn btn-outline-primary" data-toggle="modal"
-                        data-target="#apiGuideModal">
-                        <i class="fa fa-book mr-1"></i>Buka panduan pengisian
-                    </button>
+                    <p class="text-muted">
+                        Pelajari cara memakai token sesuai ability yang dipilih.
+                    </p>
+                    <a href="{{ route('docs.api') }}" class="btn btn-outline-primary btn-block text-left mb-2">
+                        <i class="fa fa-book mr-1"></i>Dokumentasi API
+                    </a>
+                    <a href="{{ route('docs.mcp') }}" class="btn btn-outline-primary btn-block text-left">
+                        <i class="fa fa-plug mr-1"></i>Dokumentasi MCP
+                    </a>
                 </div>
             </div>
         </div>
@@ -153,13 +179,13 @@ Accept: application/json</code></pre>
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-bottom">
             <div class="d-flex align-items-center">
-                <span class="mr-2 text-primary font-size-18">
-                    <i class="fa fa-key"></i>
+                <span class="mr-2 text-success font-size-18">
+                    <i class="fa fa-check-circle"></i>
                 </span>
                 <h3 class="mb-0 font-weight-bold" style="font-size: 1.15rem;">Token Aktif</h3>
             </div>
-            <span class="badge badge-pill badge-primary px-3 py-2 font-weight-bold">
-                {{ $tokens->count() }} Token
+            <span class="badge badge-pill badge-success px-3 py-2 font-weight-bold">
+                {{ $activeTokens->count() }} Token
             </span>
         </div>
         <div class="card-body p-0">
@@ -167,80 +193,17 @@ Accept: application/json</code></pre>
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-light">
                         <tr class="text-secondary" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                            <th class="py-3 px-4 border-top-0" style="width: 25%;">Nama Token</th>
+                            <th class="py-3 px-4 border-top-0" style="width: 22%;">Nama Token</th>
                             <th class="py-3 px-3 border-top-0">Kemampuan</th>
                             <th class="py-3 px-3 border-top-0">Dibuat</th>
                             <th class="py-3 px-3 border-top-0">Terakhir Digunakan</th>
-                            <th class="py-3 px-3 border-top-0">Kedaluwarsa</th>
+                            <th class="py-3 px-3 border-top-0">Status</th>
                             <th class="py-3 px-4 border-top-0 text-right" style="width: 10%;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($tokens as $token)
-                            <tr>
-                                <td class="py-3 px-4 align-middle">
-                                    <div class="d-flex align-items-center">
-                                        <div class="mr-2 text-muted">
-                                            <i class="fa fa-shield-alt text-primary"></i>
-                                        </div>
-                                        <div>
-                                            <strong class="text-dark d-block" style="font-size: 0.95rem;">{{ $token->name }}</strong>
-                                            <small class="text-muted text-monospace">ID: #{{ $token->getKey() }}</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="py-3 px-3 align-middle">
-                                    @forelse ($token->abilities ?? [] as $ability)
-                                        <span class="badge badge-info px-2 py-1">
-                                            {{ $ability }}
-                                        </span>
-                                    @empty
-                                        <span class="text-muted small">-</span>
-                                    @endforelse
-                                </td>
-                                <td class="py-3 px-3 align-middle text-secondary small">
-                                    <i class="fa fa-calendar-alt text-muted mr-1"></i>
-                                    {{ $token->created_at?->translatedFormat('d M Y H:i') ?? '-' }}
-                                </td>
-                                <td class="py-3 px-3 align-middle small">
-                                    @if ($token->last_used_at)
-                                        <span class="text-dark">
-                                            <i class="fa fa-clock text-info mr-1"></i>
-                                            {{ $token->last_used_at->translatedFormat('d M Y H:i') }}
-                                        </span>
-                                    @else
-                                        <span class="badge badge-light text-muted border px-2 py-1">Belum pernah</span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-3 align-middle small">
-                                    @if ($token->expires_at)
-                                        @if ($token->expires_at->isPast())
-                                            <span class="badge badge-danger px-2 py-1">
-                                                <i class="fa fa-exclamation-circle mr-1"></i>Kedaluwarsa
-                                            </span>
-                                        @else
-                                            <span class="text-dark">
-                                                <i class="fa fa-hourglass-half text-warning mr-1"></i>
-                                                {{ $token->expires_at->translatedFormat('d M Y H:i') }}
-                                            </span>
-                                        @endif
-                                    @else
-                                        <span class="badge badge-light text-muted border px-2 py-1">Tidak dibatasi</span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-4 align-middle text-right">
-                                    <form action="{{ route('api-tokens.destroy', $token->getKey()) }}"
-                                        method="POST" class="d-inline revoke-api-token-form"
-                                        data-token-name="{{ $token->name }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger shadow-none"
-                                            title="Cabut token ini">
-                                            <i class="fa fa-trash-alt mr-1"></i> Cabut
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
+                        @forelse ($activeTokens as $token)
+                            <x-token-row :token="$token" />
                         @empty
                             <tr>
                                 <td colspan="6" class="text-center py-5">
@@ -251,7 +214,7 @@ Accept: application/json</code></pre>
                                                 <i class="fa fa-key fa-2x text-muted opacity-50"></i>
                                             </span>
                                         </div>
-                                        <h5 class="font-weight-bold text-secondary mb-1">Belum Ada Token API</h5>
+                                        <h5 class="font-weight-bold text-secondary mb-1">Belum Ada Token Aktif</h5>
                                         <p class="small text-muted mb-0">Buat token baru melalui formulir di atas untuk menghubungkan integrasi aplikasi.</p>
                                     </div>
                                 </td>
@@ -263,7 +226,56 @@ Accept: application/json</code></pre>
         </div>
     </div>
 
-    <x-api-guide-modal />
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-bottom">
+            <div class="d-flex align-items-center">
+                <span class="mr-2 text-secondary font-size-18">
+                    <i class="fa fa-history"></i>
+                </span>
+                <h3 class="mb-0 font-weight-bold" style="font-size: 1.15rem;">Token Tidak Aktif</h3>
+                <span class="text-muted small ml-2">Kedaluwarsa &amp; dicabut</span>
+            </div>
+            <span class="badge badge-pill badge-secondary px-3 py-2 font-weight-bold">
+                {{ $inactiveTokens->count() }} Token
+            </span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr class="text-secondary" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                            <th class="py-3 px-4 border-top-0" style="width: 22%;">Nama Token</th>
+                            <th class="py-3 px-3 border-top-0">Kemampuan</th>
+                            <th class="py-3 px-3 border-top-0">Dibuat</th>
+                            <th class="py-3 px-3 border-top-0">Terakhir Digunakan</th>
+                            <th class="py-3 px-3 border-top-0">Status</th>
+                            <th class="py-3 px-4 border-top-0 text-right" style="width: 10%;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($inactiveTokens as $token)
+                            <x-token-row :token="$token" />
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <div class="mb-3">
+                                            <span class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center"
+                                                style="width: 54px; height: 54px;">
+                                                <i class="fa fa-history fa-2x text-muted opacity-50"></i>
+                                            </span>
+                                        </div>
+                                        <h5 class="font-weight-bold text-secondary mb-1">Belum Ada Token Tidak Aktif</h5>
+                                        <p class="small text-muted mb-0">Token yang kedaluwarsa atau dicabut akan tampil di sini.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('js')
